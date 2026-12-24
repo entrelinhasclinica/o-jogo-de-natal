@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo da Memória de Natal — Entrelinhas</title>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --card-back: #2f4f46;
+      --card-front: #ffffff;
+      --accent: #b88c4a;
+      --text: #222926;
+      --muted: #5c6661;
+      --border: #e2dbd0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-front);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+
+    .hud-stats {
+      display: flex;
+      gap: 16px;
+      color: var(--muted);
+    }
+
+    .hud-stats strong {
+      color: var(--text);
+    }
+
+    button.restart {
+      background: var(--card-back);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button.restart:hover {
+      opacity: 0.92;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      aspect-ratio: 1 / 1;
+      perspective: 700px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.35s ease;
+    }
+
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+
+    .front {
+      background: var(--card-back);
+      color: #f6f3ee;
+      font-size: 1.35rem;
+    }
+
+    .back {
+      background: var(--card-front);
+      transform: rotateY(180deg);
+      font-size: 2rem;
+    }
+
+    .card.matched .back {
+      border-color: var(--accent);
+      background: #fcfaf6;
+    }
+
+    .message-box {
+      display: none;
+      margin-top: 22px;
+      background: var(--card-front);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(34, 41, 38, 0.06);
+    }
+
+    .message-box.show {
+      display: block;
+    }
+
+    .message-box h2 {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+      color: var(--card-back);
+    }
+
+    .message-box p {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <div class="brand">Entrelinhas</div>
+      <h1>Memórias de Natal</h1>
+      <p class="subtitle">Um convite leve para desacelerar, jogar no teu tempo e fechar o ciclo com calma.</p>
+    </header>
+
+    <section class="hud" aria-label="Progresso do jogo">
+      <div class="hud-stats">
+        <span>Pares: <strong id="pairs">0/6</strong></span>
+        <span>Jogadas: <strong id="moves">0</strong></span>
+      </div>
+      <button class="restart" type="button" id="restartBtn">Recomeçar</button>
+    </section>
+
+    <section class="board" id="board" aria-label="Tabuleiro do jogo da memória"></section>
+
+    <section class="message-box" id="messageBox" aria-live="polite">
+      <h2>Que o teu fecho de ano tenha espaço para respirar</h2>
+      <p>
+        Obrigado por estares aqui ao longo deste ano. Não precisas de cumprir metas nem de ter tudo resolvido:
+        que haja descanso, gentileza contigo e espaço para o teu próprio ritmo.
+      </p>
+      <button class="restart" type="button" id="playAgainBtn">Jogar novamente</button>
+    </section>
+  </main>
+
+  <script>
+    const symbols = ["🎄", "🕯️", "⭐", "❄️", "🎁", "☕"];
+    const board = document.getElementById("board");
+    const pairsEl = document.getElementById("pairs");
+    const movesEl = document.getElementById("moves");
+    const messageBox = document.getElementById("messageBox");
+
+    let deck = [];
+    let flipped = [];
+    let matchedCount = 0;
+    let moves = 0;
+    let lock = false;
+
+    function shuffle(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initGame() {
+      deck = shuffle([...symbols, ...symbols]);
+      flipped = [];
+      matchedCount = 0;
+      moves = 0;
+      lock = false;
+
+      pairsEl.textContent = `0/${symbols.length}`;
+      movesEl.textContent = "0";
+      messageBox.classList.remove("show");
+      board.innerHTML = "";
+
+      deck.forEach((symbol) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.dataset.symbol = symbol;
+        card.setAttribute("aria-label", "Carta virada para baixo");
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="face front">✦</div>
+            <div class="face back">${symbol}</div>
+          </div>
+        `;
+        card.addEventListener("click", () => handleFlip(card));
+        board.appendChild(card);
+      });
+    }
+
+    function handleFlip(card) {
+      if (lock || card.classList.contains("flipped") || card.classList.contains("matched")) {
+        return;
+      }
+
+      card.classList.add("flipped");
+      flipped.push(card);
+
+      if (flipped.length === 2) {
+        moves += 1;
+        movesEl.textContent = String(moves);
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      const [first, second] = flipped;
+      const isMatch = first.dataset.symbol === second.dataset.symbol;
+
+      if (isMatch) {
+        first.classList.add("matched");
+        second.classList.add("matched");
+        matchedCount += 1;
+        pairsEl.textContent = `${matchedCount}/${symbols.length}`;
+        flipped = [];
+
+        if (matchedCount === symbols.length) {
+          setTimeout(() => messageBox.classList.add("show"), 450);
+        }
+      } else {
+        lock = true;
+        setTimeout(() => {
+          first.classList.remove("flipped");
+          second.classList.remove("flipped");
+          flipped = [];
+          lock = false;
+        }, 750);
+      }
+    }
+
+    document.getElementById("restartBtn").addEventListener("click", initGame);
+    document.getElementById("playAgainBtn").addEventListener("click", initGame);
+
+    initGame();
+  </script>
+</body>
+</html>

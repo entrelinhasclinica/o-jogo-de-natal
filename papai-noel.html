@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajudando o Papai Noel — Entrelinhas</title>
+  <style>
+    :root {
+      --bg-sky: #132237;
+      --snow: #ffffff;
+      --red: #c93b2b;
+      --green: #24583b;
+      --gold: #d4af37;
+      --dark: #1e252b;
+      --card-bg: #fffbf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-sky);
+      color: var(--dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+
+    .snowflakes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      color: #fff;
+      font-size: 1.2rem;
+      user-select: none;
+      animation: fall 10s linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 0.8; }
+      100% { transform: translateY(100vh) rotate(360deg); opacity: 0.2; }
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+      text-align: center;
+      border: 4px solid var(--gold);
+    }
+
+    header {
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      color: var(--red);
+      margin: 4px 0;
+    }
+
+    p.instruction {
+      font-size: 0.9rem;
+      color: #555;
+      margin-bottom: 10px;
+    }
+
+    #screen-maze {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .maze-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: #e3edf7;
+      padding: 8px;
+      border-radius: 16px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 3px solid #b8ccd9;
+      margin-bottom: 15px;
+    }
+
+    .cell {
+      background: #f0f6fc;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .cell.wall {
+      background: #cbd9e6;
+      font-size: 1.2rem;
+    }
+
+    .cell.santa {
+      background: #ffe3e0;
+      animation: bounce 1s infinite alternate;
+    }
+
+    .cell.chimney {
+      background: #ffeaa7;
+      border: 2px dashed var(--red);
+    }
+
+    @keyframes bounce {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-4px); }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-areas:
+        ". up ."
+        "left . right"
+        ". down .";
+      gap: 6px;
+      width: 170px;
+      margin: 0 auto;
+    }
+
+    .btn-arrow {
+      width: 52px;
+      height: 52px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      touch-action: manipulation;
+    }
+
+    .btn-arrow:active {
+      transform: scale(0.92);
+      background: var(--red);
+    }
+
+    #btn-up { grid-area: up; }
+    #btn-left { grid-area: left; }
+    #btn-right { grid-area: right; }
+    #btn-down { grid-area: down; }
+
+    #screen-house {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .scene-box {
+      width: 100%;
+      background: #332117;
+      border: 3px solid var(--gold);
+      border-radius: 18px;
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .living-room {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to top, #24140c, #4a2715);
+      position: relative;
+    }
+
+    .fireplace {
+      position: absolute;
+      bottom: 0;
+      left: 10%;
+      width: 70px;
+      height: 60px;
+      background: #8b3a20;
+      border: 3px solid #4a1c0d;
+      border-bottom: none;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    .chimney-pipe {
+      position: absolute;
+      bottom: 60px;
+      left: 17%;
+      width: 50px;
+      height: 160px;
+      background: #732a14;
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 10px;
+      right: 12%;
+      font-size: 4.8rem;
+    }
+
+    .house-santa {
+      position: absolute;
+      font-size: 2.8rem;
+      transition: all 1.2s ease-in-out;
+      bottom: 220px;
+      left: 14%;
+    }
+
+    .house-gift {
+      position: absolute;
+      font-size: 2.5rem;
+      bottom: 10px;
+      right: 16%;
+      cursor: pointer;
+      display: none;
+      animation: pulse-gift 1.2s infinite;
+      z-index: 5;
+    }
+
+    @keyframes pulse-gift {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.15) rotate(5deg); }
+      100% { transform: scale(1); }
+    }
+
+    .status-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--green);
+      margin: 10px 0;
+      min-height: 28px;
+    }
+
+    #screen-message {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .letter-box {
+      background: var(--card-bg);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px 18px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+
+    .letter-header {
+      font-size: 1.5rem;
+      margin-bottom: 12px;
+    }
+
+    .letter-body {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #333;
+      margin-bottom: 18px;
+    }
+
+    .letter-footer {
+      font-weight: bold;
+      color: var(--green);
+      font-size: 1.1rem;
+    }
+
+    .btn-reset {
+      background: var(--red);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #a32c1e;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="snowflakes" id="snow-container"></div>
+
+  <div class="game-container">
+    <header>
+      <div class="brand">✨ Entrelinhas ✨</div>
+    </header>
+
+    <div id="screen-maze">
+      <h1>Ajude o Papai Noel!</h1>
+      <p class="instruction">Guie o Papai Noel 🎅 até a chaminé 🏠 nas setas abaixo:</p>
+
+      <div class="maze-grid" id="maze"></div>
+
+      <div class="controls">
+        <button class="btn-arrow" id="btn-up" aria-label="Para cima">▲</button>
+        <button class="btn-arrow" id="btn-left" aria-label="Para a esquerda">◀</button>
+        <button class="btn-arrow" id="btn-right" aria-label="Para a direita">▶</button>
+        <button class="btn-arrow" id="btn-down" aria-label="Para baixo">▼</button>
+      </div>
+    </div>
+
+    <div id="screen-house">
+      <h1>Ele conseguiu!</h1>
+      <p class="instruction">Veja o Papai Noel entrando na chaminé...</p>
+
+      <div class="scene-box">
+        <div class="living-room">
+          <div class="chimney-pipe"></div>
+          <div class="fireplace">🔥</div>
+          <div class="tree">🎄</div>
+          <div class="house-santa" id="house-santa">🎅</div>
+          <div class="house-gift" id="house-gift">🎁</div>
+        </div>
+      </div>
+
+      <p class="status-text" id="house-status">Papai Noel está descendo pela chaminé...</p>
+    </div>
+
+    <div id="screen-message">
+      <div class="letter-box">
+        <div class="letter-header">✨ Feliz Natal! ✨</div>
+        <p class="letter-body">
+          Que neste final de ano você possa <strong>desacelerar</strong> e respirar no seu próprio tempo, com muito carinho e cuidado.
+          <br><br>
+          Não precisa ter pressa para nada. O maior presente é ser gentil com você mesmo.
+        </p>
+        <div class="letter-footer">Com carinho, Clínica Entrelinhas ❤️</div>
+      </div>
+      <button class="btn-reset" onclick="restartGame()">Jogar de Novo</button>
+    </div>
+  </div>
+
+  <script>
+    const snowContainer = document.getElementById('snow-container');
+    for (let i = 0; i < 35; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'snowflake';
+      flake.textContent = '❄';
+      flake.style.left = Math.random() * 100 + 'vw';
+      flake.style.animationDelay = Math.random() * 8 + 's';
+      flake.style.fontSize = (Math.random() * 0.8 + 0.6) + 'rem';
+      snowContainer.appendChild(flake);
+    }
+
+    const mazeData = [
+      ['S', '.', '#', '.', '.'],
+      ['.', '.', '.', '#', '.'],
+      ['#', '.', '#', '.', '.'],
+      ['.', '.', '.', '.', '#'],
+      ['#', '#', '.', '.', 'C']
+    ];
+
+    let santaPos = { r: 0, c: 0 };
+    const goalPos = { r: 4, c: 4 };
+
+    const screenMaze = document.getElementById('screen-maze');
+    const screenHouse = document.getElementById('screen-house');
+    const screenMessage = document.getElementById('screen-message');
+    const mazeEl = document.getElementById('maze');
+
+    function drawMaze() {
+      mazeEl.innerHTML = '';
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+
+          if (r === santaPos.r && c === santaPos.c) {
+            cell.classList.add('santa');
+            cell.textContent = '🎅';
+          } else if (r === goalPos.r && c === goalPos.c) {
+            cell.classList.add('chimney');
+            cell.textContent = '🏠';
+          } else if (mazeData[r][c] === '#') {
+            cell.classList.add('wall');
+            cell.textContent = '🌲';
+          } else {
+            cell.textContent = '❄️';
+          }
+          mazeEl.appendChild(cell);
+        }
+      }
+    }
+
+    function moveSanta(dr, dc) {
+      const nr = santaPos.r + dr;
+      const nc = santaPos.c + dc;
+
+      if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) {
+        if (mazeData[nr][nc] !== '#') {
+          santaPos.r = nr;
+          santaPos.c = nc;
+          drawMaze();
+
+          if (santaPos.r === goalPos.r && santaPos.c === goalPos.c) {
+            setTimeout(startHouseScene, 400);
+          }
+        }
+      }
+    }
+
+    document.getElementById('btn-up').onclick = () => moveSanta(-1, 0);
+    document.getElementById('btn-down').onclick = () => moveSanta(1, 0);
+    document.getElementById('btn-left').onclick = () => moveSanta(0, -1);
+    document.getElementById('btn-right').onclick = () => moveSanta(0, 1);
+
+    window.onkeydown = (e) => {
+      if (screenMaze.style.display !== 'none') {
+        if (e.key === 'ArrowUp' || e.key === 'w') moveSanta(-1, 0);
+        if (e.key === 'ArrowDown' || e.key === 's') moveSanta(1, 0);
+        if (e.key === 'ArrowLeft' || e.key === 'a') moveSanta(0, -1);
+        if (e.key === 'ArrowRight' || e.key === 'd') moveSanta(0, 1);
+      }
+    };
+
+    function startHouseScene() {
+      screenMaze.style.display = 'none';
+      screenHouse.style.display = 'flex';
+
+      const hSanta = document.getElementById('house-santa');
+      const hGift = document.getElementById('house-gift');
+      const statusText = document.getElementById('house-status');
+
+      setTimeout(() => {
+        hSanta.style.bottom = '45px';
+        hSanta.style.left = '20%';
+        statusText.textContent = "Papai Noel entrou na casa!";
+
+        setTimeout(() => {
+          hSanta.style.left = '45%';
+          statusText.textContent = "Colocando o presente na árvore...";
+
+          setTimeout(() => {
+            hGift.style.display = 'block';
+            statusText.textContent = "🎁 Clique no presente para abrir!";
+            hSanta.style.left = '25%';
+
+            hGift.onclick = () => {
+              screenHouse.style.display = 'none';
+              screenMessage.style.display = 'flex';
+            };
+          }, 1500);
+        }, 1500);
+      }, 500);
+    }
+
+    function restartGame() {
+      santaPos = { r: 0, c: 0 };
+
+      const hSanta = document.getElementById('house-santa');
+      const hGift = document.getElementById('house-gift');
+      const statusText = document.getElementById('house-status');
+
+      hSanta.style.bottom = '220px';
+      hSanta.style.left = '14%';
+      hGift.style.display = 'none';
+      statusText.textContent = "Papai Noel está descendo pela chaminé...";
+
+      screenMessage.style.display = 'none';
+      screenHouse.style.display = 'none';
+      screenMaze.style.display = 'flex';
+
+      drawMaze();
+    }
+
+    drawMaze();
+  </script>
+</body>
+</html>
